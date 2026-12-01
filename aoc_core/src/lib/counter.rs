@@ -19,6 +19,11 @@ where
     K: Eq + Hash,
 {
     #[inline(always)]
+    pub fn iter(&self) -> std::collections::hash_map::Iter<'_, K, usize> {
+        self.data.iter()
+    }
+
+    #[inline(always)]
     pub fn keys(&self) -> std::collections::hash_map::Keys<'_, K, usize> {
         self.data.keys()
     }
