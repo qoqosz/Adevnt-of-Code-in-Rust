@@ -3,6 +3,7 @@ use itertools::Itertools;
 
 static PATTERN: &str = "roygbv";
 
+/// Robot's position on a waypoints pattern path.
 struct Position<'a> {
     pattern: &'a str,
     pos: usize,
@@ -18,6 +19,7 @@ impl<'a> Position<'a> {
         }
     }
 
+    /// Get current waypoint.
     fn char(&self) -> char {
         self.pattern.as_bytes()[self.pos % self.len] as char
     }
@@ -26,13 +28,14 @@ impl<'a> Position<'a> {
 impl<'a> Iterator for Position<'a> {
     type Item = char;
 
+    /// Next waypoint on a path.
     fn next(&mut self) -> Option<Self::Item> {
         self.pos += 1;
-        let item = self.char();
-        Some(item)
+        Some(self.char())
     }
 }
 
+/// Move robot through program.
 fn travel(program: &str) -> usize {
     let mut walker = Position::new(PATTERN);
 
@@ -43,14 +46,11 @@ fn travel(program: &str) -> usize {
     walker.pos
 }
 
+/// `char` weights for program ordering in part II.
 fn order(ch: &char) -> u8 {
-    match *ch {
-        'r' => 6,
-        'v' => 5,
-        'b' => 4,
-        'g' => 3,
-        'y' => 2,
-        'o' => 1,
+    match PATTERN.find(*ch) {
+        Some(0) => PATTERN.len() as u8,
+        Some(x) => x as u8,
         _ => 0,
     }
 }
