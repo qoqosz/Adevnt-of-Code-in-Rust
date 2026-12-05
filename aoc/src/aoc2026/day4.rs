@@ -1,7 +1,7 @@
 use aoc::{aoc, aoc_input};
 
-/// Check if two barcode slices are equal.
-fn is_equal(left: &[u8], right: &[u8]) -> bool {
+/// Check if two barcode have common prefix.
+fn has_common_prefix(left: &[u8], right: &[u8]) -> bool {
     let n = left.len().min(right.len());
 
     for i in 0..n {
@@ -40,7 +40,7 @@ fn fill(left: &[u8], right: &[u8]) -> Vec<u8> {
 }
 
 /// Reprint the barcode with the fewest instructions and return the number.
-fn reprint(barcode: &[u8]) -> usize {
+fn reprint(barcode: &[u8]) -> Option<usize> {
     let n = barcode.len();
 
     'outer: for i in 1..=n {
@@ -48,16 +48,16 @@ fn reprint(barcode: &[u8]) -> usize {
         let mut left = iter.next().unwrap().to_vec();
 
         for right in iter {
-            if !is_equal(&left, right) {
+            if !has_common_prefix(&left, right) {
                 continue 'outer;
             }
             left = fill(&left, &right);
         }
 
-        return i;
+        return Some(i);
     }
 
-    n
+    None
 }
 
 #[aoc(2026, 4)]
@@ -68,11 +68,11 @@ pub fn main() {
     // Part I
     let total = barcodes
         .iter()
-        .map(|barcode| reprint(barcode.as_bytes()))
+        .flat_map(|barcode| reprint(barcode.as_bytes()))
         .sum::<usize>();
     println!("{total}");
 
     // Part II
     let giant = barcodes.concat();
-    println!("{}", reprint(giant.as_bytes()));
+    println!("{}", reprint(giant.as_bytes()).unwrap());
 }
