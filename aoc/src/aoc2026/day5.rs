@@ -3,8 +3,7 @@ use itertools::Itertools;
 use rustc_hash::FxHashSet;
 use std::{collections::VecDeque, iter::repeat_n};
 
-#[derive(Debug, PartialEq, Eq, Hash)]
-enum Ops {
+enum Op {
     Append(u64),
     Multiply(u64),
     Divide(u64),
@@ -13,8 +12,8 @@ enum Ops {
     Backspace,
 }
 
-impl Ops {
-    fn op(&self, x: u64) -> u64 {
+impl Op {
+    fn apply(&self, x: u64) -> u64 {
         match self {
             Self::Append(y) => 10 * x + y,
             Self::Multiply(y) => x * y,
@@ -32,45 +31,43 @@ impl Ops {
 
 #[aoc(2026, 5)]
 pub fn main() {
-    let input = vec![
-        Ops::Multiply(5),
-        Ops::Octal,
-        Ops::Append(7),
-        Ops::Replace(0, 9),
-        Ops::Backspace,
-        Ops::Append(8),
-        Ops::Replace(1, 9),
-        Ops::Divide(3),
-        Ops::Multiply(6),
+    let input = [
+        Op::Multiply(5),
+        Op::Octal,
+        Op::Append(7),
+        Op::Replace(0, 9),
+        Op::Backspace,
+        Op::Append(8),
+        Op::Replace(1, 9),
+        Op::Divide(3),
+        Op::Multiply(6),
     ];
 
     // Part I
-    let mut reachable = FxHashSet::default();
-    for combo in (1..=3).flat_map(|k| repeat_n(input.iter(), k).multi_cartesian_product()) {
-        let x = combo.iter().fold(0, |x, op| op.op(x));
-        reachable.insert(x);
-    }
+    let total = (1..=3)
+        .flat_map(|k| repeat_n(input.iter(), k).multi_cartesian_product())
+        .map(|comb| comb.iter().fold(0, |x, op| op.apply(x)))
+        .unique()
+        .sum::<u64>();
 
-    println!("{}", reachable.iter().sum::<u64>());
+    println!("{}", total);
 
     // Part II
-    let mut reachable = FxHashSet::default();
+    let mut visited = FxHashSet::default();
     let mut queue = VecDeque::from_iter([0]);
 
     while let Some(x) = queue.pop_front() {
-        if !reachable.insert(x) {
+        if !visited.insert(x) {
             continue;
         }
 
         for op in &input {
-            let y = op.op(x);
-            if y > 9999 {
-                queue.push_back(x);
-            } else {
+            let y = op.apply(x);
+            if y < 10000 {
                 queue.push_back(y);
             }
         }
     }
 
-    println!("{}", reachable.iter().sum::<u64>());
+    println!("{}", visited.iter().sum::<u64>());
 }
