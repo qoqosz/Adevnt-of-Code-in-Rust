@@ -5,13 +5,13 @@ use itertools::Itertools;
 pub fn main() {
     let data = aoc_input!(2026, 1).unwrap();
     let counter: Counter<i32> = data.lines().flat_map(|x| x.parse::<i32>()).collect();
-    let freq = counter.iter().sorted_by_key(|x| x.1).map(|x| x.0);
+    let freq = counter.iter().sorted_by_key(|(_, n)| *n).map(|(id, _)| *id);
 
     // Part I
-    let most_common: i32 = freq.clone().rev().take(3).product();
-    println!("{most_common}");
+    let top3_product: i32 = freq.clone().rev().take(3).product();
+    println!("{top3_product}");
 
     // Part II
-    let least_common: i32 = freq.take(3).product();
-    println!("{least_common}");
+    let bottom3_product: i32 = freq.take(3).product();
+    println!("{bottom3_product}");
 }

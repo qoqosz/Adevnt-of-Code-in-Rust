@@ -1,5 +1,6 @@
 use aoc::{aoc, aoc_input};
 use itertools::Itertools;
+use std::cmp::Reverse;
 
 static PATTERN: &str = "roygbv";
 
@@ -47,11 +48,11 @@ fn travel(program: &str) -> usize {
 }
 
 /// `char` weights for program ordering in part II.
-fn order(ch: &char) -> u8 {
-    match PATTERN.find(*ch) {
+fn order(ch: char) -> u8 {
+    match PATTERN.find(ch) {
         Some(0) => PATTERN.len() as u8,
         Some(x) => x as u8,
-        _ => 0,
+        _ => unreachable!(),
     }
 }
 
@@ -67,7 +68,7 @@ pub fn main() {
     // Part II
     let program: String = program
         .chars()
-        .sorted_unstable_by(|x, y| order(y).cmp(&order(x)))
+        .sorted_unstable_by_key(|&ch| Reverse(order(ch)))
         .collect();
     let dist = travel(&program);
     println!("{dist}");

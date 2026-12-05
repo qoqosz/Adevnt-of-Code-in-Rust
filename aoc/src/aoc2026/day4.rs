@@ -19,24 +19,19 @@ fn has_common_prefix(left: &[u8], right: &[u8]) -> bool {
 }
 
 /// Given `left` and `right` are equal, fill any `b'?'` with a color if available.
-fn fill(left: &[u8], right: &[u8]) -> Vec<u8> {
-    let mut out = vec![];
+fn fill_into(left: &mut [u8], right: &[u8]) {
     let n = left.len().min(right.len());
 
     for i in 0..n {
         let (x, y) = (left[i], right[i]);
 
-        let ch = match (x, y) {
+        left[i] = match (x, y) {
             (b'?', b'?') => b'?',
             (_, b'?') => x,
             (b'?', _) => y,
             _ => x,
         };
-
-        out.push(ch);
     }
-
-    out
 }
 
 /// Reprint the barcode with the fewest instructions and return the number.
@@ -51,7 +46,7 @@ fn reprint(barcode: &[u8]) -> Option<usize> {
             if !has_common_prefix(&left, right) {
                 continue 'outer;
             }
-            left = fill(&left, &right);
+            fill_into(&mut left, right);
         }
 
         return Some(i);

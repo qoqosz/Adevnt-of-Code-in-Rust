@@ -7,24 +7,24 @@ enum Op {
     Append(u64),
     Multiply(u64),
     Divide(u64),
-    Replace(u64, u64),
+    Replace { from: u64, to: u64 },
     Octal,
     Backspace,
 }
 
 impl Op {
-    fn apply(&self, x: u64) -> u64 {
+    fn apply(&self, n: u64) -> u64 {
         match self {
-            Self::Append(y) => 10 * x + y,
-            Self::Multiply(y) => x * y,
-            Self::Divide(y) => x / y,
-            Self::Replace(y, z) => x
+            Self::Append(d) => 10 * n + d,
+            Self::Multiply(m) => n * m,
+            Self::Divide(d) => n / d,
+            Self::Replace { from, to } => n
                 .to_string()
-                .replace(&y.to_string(), &z.to_string())
+                .replace(&from.to_string(), &to.to_string())
                 .parse()
                 .unwrap(),
-            Self::Octal => format!("{x:o}").parse().unwrap(),
-            Self::Backspace => x / 10,
+            Self::Octal => format!("{n:o}").parse().unwrap(),
+            Self::Backspace => n / 10,
         }
     }
 }
@@ -35,10 +35,10 @@ pub fn main() {
         Op::Multiply(5),
         Op::Octal,
         Op::Append(7),
-        Op::Replace(0, 9),
+        Op::Replace { from: 0, to: 9 },
         Op::Backspace,
         Op::Append(8),
-        Op::Replace(1, 9),
+        Op::Replace { from: 1, to: 9 },
         Op::Divide(3),
         Op::Multiply(6),
     ];
