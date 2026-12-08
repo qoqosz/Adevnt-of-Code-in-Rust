@@ -2,14 +2,14 @@ use aoc::{aoc, aoc_input};
 use rustc_hash::FxHashMap;
 
 #[derive(Debug)]
-enum Instruction {
+enum Instruction<'a> {
     At { x: i32, y: i32 },
-    From { dx: i32, dy: i32, from: String },
-    Between(String, String),
+    From { dx: i32, dy: i32, from: &'a str },
+    Between(&'a str, &'a str),
 }
 
-impl From<&str> for Instruction {
-    fn from(value: &str) -> Self {
+impl<'a> From<&'a str> for Instruction<'a> {
+    fn from(value: &'a str) -> Self {
         let words: Vec<&str> = value.split_whitespace().collect();
 
         if value.contains("is at") {
@@ -19,7 +19,7 @@ impl From<&str> for Instruction {
             return Self::At { x, y };
         }
         if value.contains("is between") {
-            return Self::Between(words[3].to_string(), words[5].to_string());
+            return Self::Between(words[3], words[5]);
         }
         if value.contains("from") {
             let (dx, dy) = words[2].split_once(',').unwrap();
@@ -27,18 +27,18 @@ impl From<&str> for Instruction {
             return Self::From {
                 dx,
                 dy,
-                from: words[4].to_string(),
+                from: words[4],
             };
         }
         unreachable!();
     }
 }
 
-fn find(location: &str, instructions: &FxHashMap<String, Instruction>) -> (i32, i32) {
-    fn inner(
-        location: &String,
-        instructions: &FxHashMap<String, Instruction>,
-        cache: &mut FxHashMap<String, (i32, i32)>,
+fn find<'a>(location: &'a str, instructions: &'a FxHashMap<&'a str, Instruction>) -> (i32, i32) {
+    fn inner<'a>(
+        location: &'a str,
+        instructions: &'a FxHashMap<&'a str, Instruction>,
+        cache: &mut FxHashMap<&'a str, (i32, i32)>,
     ) -> (i32, i32) {
         if let Some(pos) = cache.get(location) {
             return *pos;
@@ -61,12 +61,11 @@ fn find(location: &str, instructions: &FxHashMap<String, Instruction>) -> (i32, 
             }
         };
 
-        cache.insert(location.clone(), pos);
+        cache.insert(location, pos);
         pos
     }
 
     let mut cache = FxHashMap::default();
-    let location = location.to_string();
 
     inner(&location, instructions, &mut cache)
 }
@@ -80,7 +79,7 @@ pub fn main() {
         .map(|line| {
             let (key, _) = line.split_once(' ').unwrap();
             let instruction = Instruction::from(line);
-            (key.to_string(), instruction)
+            (key, instruction)
         })
         .collect::<FxHashMap<_, _>>();
 
